@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bimbel Madani - Zona Sains</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Fredoka (Judul/Angka/Tombol), Nunito (Teks Bacaan), Playfair Display (Logo MADANI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Konfigurasi Font & Warna Khas Bimbel Madani -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Fredoka', 'sans-serif'],
+                        'body': ['Nunito', 'sans-serif'],
+                        'serif-logo': ['"Playfair Display"', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        madani: {
+                            DEFAULT: '#6D28D9',
+                            dark: '#4C1D95',
+                        },
+                        space: {
+                            DEFAULT: '#312E81',
+                            deep: '#1E1B4B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Gaya Khusus Tema Sains & Animasi Ringan -->
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Efek Tombol 3D Empuk Ramah Anak */
+        .btn-3d {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.15) !important;
+        }
+
+        /* Animasi Muncul Kartu */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Animasi Bintang Bergantian di Layar Hasil */
+        @keyframes starBounce {
+            0% { opacity: 0; transform: scale(0) rotate(-30deg); }
+            60% { opacity: 1; transform: scale(1.25) rotate(10deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        .star-animate {
+            opacity: 0;
+            animation: starBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Animasi Mengambang Halus */
+        @keyframes floatSoft {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSoft 3s ease-in-out infinite;
+        }
+
+        /* Kanvas Konfeti Kemenangan */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-sky-50 to-emerald-50 text-slate-700 selection:bg-violet-200 selection:text-violet-900 flex flex-col">
+
+    <!-- Kanvas untuk Efek Konfeti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- =========================================================================
+         HEADER ATAS (LOGO RESMI BIMBEL MADANI HANYA 1 KALI DI SINI!)
+    ========================================================================== -->
+    <header class="w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-3 z-10">
+        <!-- Logo Resmi Bimbel Madani (Satu-satunya di seluruh aplikasi) -->
+        <button onclick="handleLogoClick()" class="flex items-center gap-3 group text-left focus:outline-none">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl shadow-md shadow-purple-200 group-hover:scale-105 transition-transform border-2 border-white overflow-hidden shrink-0">
+                <!-- SVG Inline Logo Resmi Bimbel Madani -->
+                <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Bimbel Madani">
+                    <defs>
+                        <linearGradient id="madaniBgSains" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#6D28D9"/>
+                            <stop offset="100%" stop-color="#4C1D95"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" rx="10" fill="url(#madaniBgSains)"/>
+                    <!-- Aksen Tekstur Lembut -->
+                    <circle cx="54" cy="10" r="14" fill="#FFFFFF" opacity="0.06"/>
+                    <circle cx="10" cy="54" r="12" fill="#FFFFFF" opacity="0.05"/>
+                    <!-- Tulang Tengah Buku Vertikal Tinggi -->
+                    <rect x="31.1" y="7" width="1.8" height="34" rx="0.9" fill="#FFFFFF"/>
+                    <!-- 3 Bilah Halaman Kiri -->
+                    <g fill="#FFFFFF">
+                        <path d="M23.5 11 L29.6 21 L29.6 40.5 L23.5 31.5 Z"/>
+                        <path d="M17.5 13.5 L21.8 17.8 L21.8 32.5 L28.5 41 L25.8 41 L17.5 33.6 Z"/>
+                        <path d="M11.2 16.5 L15.7 19.2 L15.7 34.4 L24.8 41.3 L21.6 41.3 L11.2 35.5 Z"/>
+                    </g>
+                    <!-- 3 Bilah Halaman Kanan (Simetris) -->
+                    <g fill="#FFFFFF" transform="translate(64, 0) scale(-1, 1)">
+                        <path d="M23.5 11 L29.6 21 L29.6 40.5 L23.5 31.5 Z"/>
+                        <path d="M17.5 13.5 L21.8 17.8 L21.8 32.5 L28.5 41 L25.8 41 L17.5 33.6 Z"/>
+                        <path d="M11.2 16.5 L15.7 19.2 L15.7 34.4 L24.8 41.3 L21.6 41.3 L11.2 35.5 Z"/>
+                    </g>
+                    <!-- Teks Serif Tebal MADANI -->
+                    <text x="32" y="55.5" text-anchor="middle" fill="#FFFFFF" font-family="'Playfair Display', Georgia, serif" font-weight="800" font-size="10" letter-spacing="0.7">MADANI</text>
+                </svg>
+            </div>
+            <div>
+                <div class="font-display font-bold text-lg sm:text-2xl text-madani leading-tight tracking-wide">
+                    Bimbel Madani
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-indigo-700">
+                    Zona Sains • Khusus Siswa Madani
+                </div>
+            </div>
+        </button>
+
+        <!-- Tombol Aksi Kanan Header -->
+        <div class="flex items-center gap-2">
+            <button id="btn-header-menu" onclick="openExitModal()"
+                class="hidden btn-3d bg-white hover:bg-indigo-50 text-indigo-700 border-2 border-indigo-200 rounded-2xl px-3.5 py-2.5 shadow-[0_4px_0_0_#C7D2FE] font-display font-semibold text-sm">
+                ⬅ Menu
+            </button>
+            <button id="btn-sound" onclick="toggleSound()" aria-label="Matikan atau nyalakan suara"
+                class="btn-3d bg-white hover:bg-amber-50 text-amber-700 border-2 border-amber-200 rounded-2xl px-3.5 py-2.5 shadow-[0_4px_0_0_#FDE68A] flex items-center gap-2 font-display font-semibold text-sm">
+                <span id="sound-icon" class="text-lg">🔊</span>
+                <span id="sound-label" class="hidden sm:inline">Suara: ON</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-4 sm:py-6 flex flex-col justify-center z-10">
+
+        <!-- =========================================================
+             LAYAR 1: MENU UTAMA (BERSIH TANPA LOGO GANDA)
+        ========================================================== -->
+        <section id="screen-menu" class="animate-pop-in space-y-6">
+            <!-- Kartu Sapaan Ilmuwan Cilik -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-indigo-100/80 border-2 border-indigo-100 text-center relative overflow-hidden">
+                <div class="absolute -top-8 -left-8 w-28 h-28 bg-emerald-100/70 rounded-full pointer-events-none"></div>
+                <div class="absolute -bottom-8 -right-8 w-32 h-32 bg-violet-100/80 rounded-full pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="text-4xl sm:text-5xl mb-2 animate-float">🚀🔬🌿</div>
+                    <h1 class="font-display font-bold text-2xl sm:text-4xl text-space-deep mb-2">
+                        Halo Ilmuwan Cilik Madani! Siap Menjelajah Sains?
+                    </h1>
+                    <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto font-semibold">
+                        Pilih misi petualangan IPA sesuai kelasmu di bawah ini, kumpulkan bintang, dan temukan banyak Fakta Seru!
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3 Kartu Pilihan Level / Topik -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+
+                <!-- Level 1: Kelas 1-2 (Dunia Hewan - Tema Hijau Alam) -->
+                <button onclick="startGame('hewan')"
+                    class="btn-3d text-left bg-white hover:bg-emerald-50/70 rounded-3xl p-6 border-2 border-emerald-300 shadow-[0_6px_0_0_#6EE7B7] flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+                                🦁
+                            </span>
+                            <span class="font-display text-xs font-bold uppercase tracking-wider bg-emerald-500 text-white px-3 py-1 rounded-full">
+                                Level 1 • Kelas 1–2
+                            </span>
+                        </div>
+                        <h2 class="font-display font-bold text-2xl text-slate-800 mb-1">
+                            Dunia Hewan
+                        </h2>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Kelompokkan hewan <strong>Herbivora</strong>, <strong>Karnivora</strong>, dan <strong>Omnivora</strong> berdasarkan makanannya!
+                        </p>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-1.5 mb-3">
+                            <span>Rekor Bintang:</span>
+                            <span id="best-stars-hewan" class="tracking-widest text-sm">☆☆☆</span>
+                        </div>
+                        <div class="w-full py-2.5 px-4 bg-emerald-500 group-hover:bg-emerald-600 text-white font-display font-bold rounded-2xl text-center transition-colors">
+                            Mulai Misi ▶
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Level 2: Kelas 3-4 (Tubuh Kita - Tema Ungu-Pink Sains) -->
+                <button onclick="startGame('tubuh')"
+                    class="btn-3d text-left bg-white hover:bg-violet-50/70 rounded-3xl p-6 border-2 border-violet-300 shadow-[0_6px_0_0_#C4B5FD] flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-14 h-14 rounded-2xl bg-violet-100 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+                                🫀
+                            </span>
+                            <span class="font-display text-xs font-bold uppercase tracking-wider bg-violet-500 text-white px-3 py-1 rounded-full">
+                                Level 2 • Kelas 3–4
+                            </span>
+                        </div>
+                        <h2 class="font-display font-bold text-2xl text-slate-800 mb-1">
+                            Tubuh Kita
+                        </h2>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Kenali organ tubuh manusia seperti Jantung, Paru-paru, Otak, dan fungsi hebatnya!
+                        </p>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-bold text-violet-700 bg-violet-50 rounded-xl px-3 py-1.5 mb-3">
+                            <span>Rekor Bintang:</span>
+                            <span id="best-stars-tubuh" class="tracking-widest text-sm">☆☆☆</span>
+                        </div>
+                        <div class="w-full py-2.5 px-4 bg-violet-500 group-hover:bg-violet-600 text-white font-display font-bold rounded-2xl text-center transition-colors">
+                            Mulai Misi ▶
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Level 3: Kelas 5-6 (Petualangan Tata Surya - Tema Biru Antariksa) -->
+                <button onclick="startGame('surya')"
+                    class="btn-3d text-left bg-white hover:bg-indigo-50/70 rounded-3xl p-6 border-2 border-indigo-300 shadow-[0_6px_0_0_#A5B4FC] flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-14 h-14 rounded-2xl bg-indigo-100 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+                                🪐
+                            </span>
+                            <span class="font-display text-xs font-bold uppercase tracking-wider bg-space text-white px-3 py-1 rounded-full">
+                                Level 3 • Kelas 5–6
+                            </span>
+                        </div>
+                        <h2 class="font-display font-bold text-2xl text-slate-800 mb-1">
+                            Petualangan Tata Surya
+                        </h2>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Tebak ciri planet dengan ilustrasi antariksa & urutkan posisi planet dari Matahari!
+                        </p>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-bold text-indigo-700 bg-indigo-50 rounded-xl px-3 py-1.5 mb-3">
+                            <span>Rekor Bintang:</span>
+                            <span id="best-stars-surya" class="tracking-widest text-sm">☆☆☆</span>
+                        </div>
+                        <div class="w-full py-2.5 px-4 bg-space group-hover:bg-space-deep text-white font-display font-bold rounded-2xl text-center transition-colors">
+                            Mulai Misi ▶
+                        </div>
+                    </div>
+                </button>
+
+            </div>
+        </section>
+
+        <!-- =========================================================
+             LAYAR 2: GAMEPLAY INTERAKTIF (10 MISI ACAK)
+        ========================================================== -->
+        <section id="screen-game" class="hidden space-y-5">
+            <!-- Bar Progres & Skor -->
+            <div class="bg-white rounded-3xl p-4 shadow-md shadow-indigo-100 border-2 border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+                <span id="game-level-badge" class="font-display font-bold text-xs sm:text-sm bg-emerald-100 text-emerald-800 px-3.5 py-1.5 rounded-full">
+                    Level 1 • Dunia Hewan
+                </span>
+
+                <!-- Progres Bar Tanpa Timer -->
+                <div class="flex-1 min-w-[160px] max-w-xs mx-auto">
+                    <div class="flex justify-between items-center text-xs sm:text-sm font-bold text-slate-600 mb-1.5">
+                        <span>Progres Sains</span>
+                        <span id="game-progress-text" class="text-indigo-700">Misi 1 dari 10</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-indigo-100 rounded-full overflow-hidden p-0.5">
+                        <div id="game-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-violet-500 rounded-full transition-all duration-500" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Skor Poin -->
+                <div class="bg-amber-100 border-2 border-amber-300 text-amber-800 font-display font-bold px-4 py-1.5 rounded-2xl flex items-center gap-1.5 text-sm sm:text-base">
+                    <span>⭐</span>
+                    <span id="game-score">0</span>
+                    <span class="text-xs font-body font-bold text-amber-700">Poin</span>
+                </div>
+            </div>
+
+            <!-- Kartu Misi Utama -->
+            <div id="question-card" class="bg-white rounded-3xl p-5 sm:p-8 shadow-xl shadow-indigo-100/80 border-2 border-indigo-100 animate-pop-in">
+
+                <!-- Area Visual Dinamis (Kartu Hewan, Badge Organ, atau Ilustrasi SVG Planet) -->
+                <div id="question-visual" class="mb-6">
+                    <!-- Dirender via JS -->
+                </div>
+
+                <!-- Teks Pertanyaan -->
+                <h2 id="question-prompt" class="font-display font-bold text-xl sm:text-2xl text-slate-800 text-center leading-snug mb-6">
+                    Memuat misi sains...
+                </h2>
+
+                <!-- Area Pilihan Ganda (Untuk Level 1, Level 2, dan Tebak Planet Level 3) -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                    <!-- Diisi oleh JS -->
+                </div>
+
+                <!-- Area Misi Interaktif Urutkan Planet (Khusus Level 3) -->
+                <div id="order-container" class="hidden space-y-5">
+                    <!-- Slot Orbit 1 -> 2 -> 3 -> 4 -->
+                    <div class="bg-space-deep rounded-2xl p-4 sm:p-5 text-white">
+                        <div class="text-xs sm:text-sm font-bold text-amber-300 text-center mb-3">
+                            ☀️ Klik kartu planet di bawah secara berurutan dari yang TERDEKAT ke TERJAUH dari Matahari!
+                        </div>
+                        <div id="orbit-slots" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <!-- 4 Slot bernomor dirender via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Bank Kartu Planet yang Bisa Diklik -->
+                    <div id="planet-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <!-- 4 Kartu Planet acak dirender via JS -->
+                    </div>
+
+                    <!-- Tombol Reset & Cek Jawaban -->
+                    <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                        <button id="btn-reset-order" type="button" onclick="resetPlanetOrder()"
+                            class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-200 font-display font-bold px-5 py-3 rounded-2xl shadow-[0_4px_0_0_#CBD5E1]">
+                            🔄 Reset Urutan
+                        </button>
+                        <button id="btn-submit-order" type="button" onclick="submitPlanetOrder()" disabled
+                            class="btn-3d bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white font-display font-bold text-lg px-8 py-3 rounded-2xl shadow-[0_5px_0_0_#047857]">
+                            ✅ Cek Jawaban!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Panel Umpan Balik + Kotak Fakta Seru (Fun Fact) -->
+                <div id="feedback-box" class="hidden mt-6 rounded-2xl p-5 border-2 animate-pop-in space-y-4">
+                    <div class="flex items-start gap-3.5">
+                        <div id="feedback-icon" class="text-3xl sm:text-4xl shrink-0">🎉</div>
+                        <div class="flex-1">
+                            <h3 id="feedback-title" class="font-display font-bold text-lg sm:text-xl mb-1">
+                                Hebat Sekali!
+                            </h3>
+                            <p id="feedback-answer" class="text-sm sm:text-base font-bold">
+                                <!-- Info jawaban benar jika salah -->
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Kotak Khusus Fakta Seru (Fun Fact) -->
+                    <div class="bg-white/90 border-2 border-amber-300 rounded-2xl p-4 flex items-start gap-3 shadow-xs">
+                        <span class="text-2xl shrink-0">💡</span>
+                        <div>
+                            <div class="font-display font-bold text-sm text-amber-700 uppercase tracking-wide mb-0.5">
+                                Tahukah Kamu? (Fakta Seru)
+                            </div>
+                            <p id="feedback-funfact" class="text-slate-700 text-sm sm:text-base font-semibold leading-relaxed">
+                                Fakta sains menarik akan muncul di sini.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button id="btn-next" onclick="nextQuestion()"
+                            class="btn-3d w-full sm:w-auto bg-space hover:bg-space-deep text-white font-display font-bold text-base sm:text-lg px-8 py-3 rounded-2xl shadow-[0_5px_0_0_#1E1B4B]">
+                            Misi Selanjutnya ➜
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =========================================================
+             LAYAR 3: HASIL AKHIR (BERSIH TANPA LOGO GANDA)
+        ========================================================== -->
+        <section id="screen-result" class="hidden">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl shadow-indigo-100 border-2 border-indigo-200 text-center animate-pop-in max-w-2xl mx-auto">
+
+                <div id="result-badge" class="inline-block bg-amber-100 text-amber-800 font-display font-bold text-sm sm:text-base px-5 py-1.5 rounded-full border-2 border-amber-300 mb-5">
+                    🏅 Profesor Cilik Madani!
+                </div>
+
+                <!-- 3 Bintang Besar Beranimasi -->
+                <div id="result-stars" class="flex items-center justify-center gap-3 sm:gap-5 mb-5">
+                    <!-- Dirender via JS -->
+                </div>
+
+                <h2 id="result-title" class="font-display font-bold text-2xl sm:text-4xl text-space-deep mb-2">
+                    Luar Biasa Hebat!
+                </h2>
+                <p id="result-message" class="text-slate-600 text-base sm:text-lg font-semibold mb-7 max-w-md mx-auto">
+                    Kamu berhasil menyelesaikan misi sains dengan sangat baik!
+                </p>
+
+                <!-- Ringkasan Skor & Misi Benar -->
+                <div class="grid grid-cols-2 gap-4 max-w-md mx-auto mb-8">
+                    <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4">
+                        <div class="text-xs sm:text-sm font-bold text-indigo-700 uppercase tracking-wide mb-1">Total Skor</div>
+                        <div id="result-score" class="font-display font-bold text-3xl sm:text-4xl text-space">100</div>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+                        <div class="text-xs sm:text-sm font-bold text-emerald-700 uppercase tracking-wide mb-1">Misi Benar</div>
+                        <div id="result-correct" class="font-display font-bold text-3xl sm:text-4xl text-emerald-700">10 / 10</div>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button onclick="replayLevel()"
+                        class="btn-3d w-full sm:w-auto flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-lg px-8 py-4 rounded-2xl shadow-[0_5px_0_0_#047857]">
+                        🔄 Main Lagi
+                    </button>
+                    <button onclick="goToMenu()"
+                        class="btn-3d w-full sm:w-auto flex-1 bg-space hover:bg-space-deep text-white font-display font-bold text-lg px-8 py-4 rounded-2xl shadow-[0_5px_0_0_#1E1B4B]">
+                        🏠 Ganti Level / Topik
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Sederhana -->
+    <footer class="w-full text-center py-4 text-xs sm:text-sm text-slate-500 font-semibold z-10">
+        Game Edukasi Khusus Siswa-Siswi Bimbel Madani • Zona Sains
+    </footer>
+
+    <!-- Modal Konfirmasi Keluar (Pengganti confirm() bawaan browser) -->
+    <div id="exit-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-sm w-full shadow-2xl border-2 border-indigo-100 text-center animate-pop-in">
+            <div class="text-4xl mb-3">🚀</div>
+            <h3 class="font-display font-bold text-xl text-slate-800 mb-2">Kembali ke Menu Utama?</h3>
+            <p class="text-slate-600 text-sm font-semibold mb-6">
+                Misi sains di sesi ini belum selesai. Yakin ingin keluar dan ganti topik?
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeExitModal()"
+                    class="btn-3d flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold py-3 rounded-2xl shadow-[0_4px_0_0_#CBD5E1]">
+                    Lanjut Misi
+                </button>
+                <button onclick="confirmExitToMenu()"
+                    class="btn-3d flex-1 bg-amber-400 hover:bg-amber-500 text-white font-display font-bold py-3 rounded-2xl shadow-[0_4px_0_0_#D97706]">
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         LOGIKA JAVASCRIPT & BANK SOAL SAINS BIMBEL MADANI
+    ========================================================================== -->
+    <script>
+        /* =========================================================================
+         * 1. BANK_HEWAN (LEVEL 1: KELAS 1–2 - DUNIA HEWAN)
+         * =========================================================================
+         * Cara menambah hewan baru:
+         * {
+         *   nama    : "Nama Hewan",
+         *   emoji   : "🐄",
+         *   petunjuk: "Petunjuk singkat makanan kesukaannya",
+         *   kategori: "Herbivora" | "Karnivora" | "Omnivora",
+         *   funFact : "1 kalimat fakta sains menarik tentang hewan ini."
+         * }
+         * ========================================================================= */
+        const BANK_HEWAN = [
+            { nama: "Sapi",     emoji: "🐄", petunjuk: "Suka makan rumput hijau segar",         kategori: "Herbivora", funFact: "Tahukah kamu? Sapi memiliki 4 bagian lambung untuk mencerna rumput dengan baik!" },
+            { nama: "Singa",    emoji: "🦁", petunjuk: "Berburu daging di padang savana",       kategori: "Karnivora", funFact: "Tahukah kamu? Auman singa sangat keras hingga bisa terdengar sejauh 8 kilometer!" },
+            { nama: "Ayam",     emoji: "🐔", petunjuk: "Suka makan biji-bijian dan cacing",     kategori: "Omnivora",  funFact: "Tahukah kamu? Ayam bisa mengingat lebih dari 100 wajah ayam lain dan manusia!" },
+            { nama: "Kelinci",  emoji: "🐇", petunjuk: "Suka makan wortel dan sayuran",         kategori: "Herbivora", funFact: "Tahukah kamu? Gigi depan kelinci terus tumbuh sepanjang hidupnya, makanya ia suka mengunyah!" },
+            { nama: "Beruang",  emoji: "🐻", petunjuk: "Suka makan madu, buah beri, dan ikan",  kategori: "Omnivora",  funFact: "Tahukah kamu? Beruang bisa mencium bau makanan dari jarak beberapa kilometer!" },
+            { nama: "Harimau",  emoji: "🐯", petunjuk: "Pemburu daging bertaring tajam",        kategori: "Karnivora", funFact: "Tahukah kamu? Pola belang di tubuh setiap harimau berbeda-beda seperti sidik jari manusia!" },
+            { nama: "Kambing",  emoji: "🐐", petunjuk: "Suka makan dedaunan dan rumput",        kategori: "Herbivora", funFact: "Tahukah kamu? Kambing punya pupil mata berbentuk persegi panjang untuk melihat sekeliling lebih luas!" },
+            { nama: "Gajah",    emoji: "🐘", petunjuk: "Suka makan daun, rumput, dan buah",     kategori: "Herbivora", funFact: "Tahukah kamu? Belalai gajah memiliki lebih dari 40.000 otot dan bisa dipakai seperti tangan!" },
+            { nama: "Monyet",   emoji: "🐒", petunjuk: "Suka makan pisang, buah, dan serangga", kategori: "Omnivora",  funFact: "Tahukah kamu? Banyak jenis monyet menggunakan ekornya yang panjang untuk menjaga keseimbangan di pohon!" },
+            { nama: "Buaya",    emoji: "🐊", petunjuk: "Memangsa ikan dan daging di sungai",    kategori: "Karnivora", funFact: "Tahukah kamu? Buaya tidak bisa menjulurkan lidahnya karena lidahnya menempel di dasar mulut!" },
+            { nama: "Jerapah",  emoji: "🦒", petunjuk: "Memakan pucuk daun di pohon tinggi",    kategori: "Herbivora", funFact: "Tahukah kamu? Lidah jerapah sangat panjang (sekitar 45 cm) dan berwarna ungu gelap agar tidak terbakar matahari!" },
+            { nama: "Bebek",    emoji: "🦆", petunjuk: "Makan tumbuhan air, biji, dan siput",   kategori: "Omnivora",  funFact: "Tahukah kamu? Bulu bebek dilapisi minyak alami sehingga tetap kering meski berenang di air!" },
+            { nama: "Elang",    emoji: "🦅", petunjuk: "Memburu ikan, tikus, dan ular",         kategori: "Karnivora", funFact: "Tahukah kamu? Mata elang sangat tajam hingga bisa melihat mangsa kecil dari ketinggian ratusan meter!" },
+            { nama: "Panda",    emoji: "🐼", petunjuk: "Makanan utamanya adalah batang bambu",  kategori: "Herbivora", funFact: "Tahukah kamu? Panda bisa menghabiskan waktu hingga 12 jam sehari hanya untuk makan bambu!" },
+            { nama: "Hiu",      emoji: "🦈", petunjuk: "Memangsa ikan-ikan lain di lautan",     kategori: "Karnivora", funFact: "Tahukah kamu? Hiu tidak punya tulang keras di tubuhnya, rangkanya terbuat dari tulang rawan yang lentur!" }
+        ];
+
+        /* =========================================================================
+         * 2. BANK_TUBUH (LEVEL 2: KELAS 3–4 - TUBUH KITA)
+         * =========================================================================
+         * Cara menambah soal organ tubuh baru:
+         * {
+         *   organ  : "Nama Organ",
+         *   emoji  : "🫀",
+         *   warna  : "bg-rose-100 text-rose-700 border-rose-200",
+         *   fungsi : "Deskripsi fungsi utama organ tersebut",
+         *   funFact: "1 kalimat fakta sains menarik tentang organ ini."
+         * }
+         * ========================================================================= */
+        const BANK_TUBUH = [
+            { organ: "Jantung",         emoji: "🫀", warna: "bg-rose-100 text-rose-700 border-rose-200",         fungsi: "Memompa darah ke seluruh bagian tubuh",                      funFact: "Tahukah kamu? Jantung berdetak sekitar 100.000 kali setiap hari tanpa pernah berhenti!" },
+            { organ: "Paru-paru",       emoji: "🫁", warna: "bg-sky-100 text-sky-700 border-sky-200",           fungsi: "Tempat pertukaran oksigen saat kita bernapas",               funFact: "Tahukah kamu? Paru-paru kiri ukurannya sedikit lebih kecil daripada paru-paru kanan untuk memberi ruang bagi jantung!" },
+            { organ: "Otak",            emoji: "🧠", warna: "bg-violet-100 text-violet-700 border-violet-200",  fungsi: "Pusat berpikir, mengingat, dan mengatur gerak tubuh",        funFact: "Tahukah kamu? Otak manusia menghasilkan listrik kecil yang cukup untuk menyalakan lampu LED!" },
+            { organ: "Lambung",         emoji: "🥣", warna: "bg-amber-100 text-amber-700 border-amber-200",     fungsi: "Mencerna dan menghaluskan makanan dengan asam lambung",      funFact: "Tahukah kamu? Dinding lambung punya lapisan lendir khusus agar tidak terluka oleh asam lambungnya sendiri!" },
+            { organ: "Ginjal",          emoji: "🫘", warna: "bg-orange-100 text-orange-700 border-orange-200",  fungsi: "Menyaring darah dan membuang zat sisa menjadi urine",        funFact: "Tahukah kamu? Sepasang ginjal kita menyaring sekitar 180 liter cairan darah setiap harinya!" },
+            { organ: "Mata",            emoji: "👁️", warna: "bg-cyan-100 text-cyan-700 border-cyan-200",        fungsi: "Indra penglihatan untuk melihat benda dan warna",            funFact: "Tahukah kamu? Kita berkedip sekitar 15 sampai 20 kali setiap menit agar mata tetap lembap dan bersih!" },
+            { organ: "Telinga",         emoji: "👂", warna: "bg-yellow-100 text-yellow-700 border-yellow-200",  fungsi: "Indra pendengaran dan membantu menjaga keseimbangan tubuh",  funFact: "Tahukah kamu? Tulang terkecil di tubuh manusia berada di dalam telinga dan ukurannya lebih kecil dari sebutir beras!" },
+            { organ: "Lidah",           emoji: "👅", warna: "bg-pink-100 text-pink-700 border-pink-200",        fungsi: "Indra pengecap rasa manis, asin, asam, dan pahit",           funFact: "Tahukah kamu? Sama seperti sidik jari, pola permukaan lidah setiap orang di dunia itu unik!" },
+            { organ: "Hidung",          emoji: "👃", warna: "bg-teal-100 text-teal-700 border-teal-200",        fungsi: "Indra penciuman dan menyaring debu saat menghirup udara",    funFact: "Tahukah kamu? Hidung manusia mampu membedakan ribuan jenis aroma yang berbeda!" },
+            { organ: "Kulit",           emoji: "✋", warna: "bg-emerald-100 text-emerald-700 border-emerald-200",fungsi: "Melindungi tubuh bagian dalam dan merasakan panas/dingin",   funFact: "Tahukah kamu? Kulit adalah organ terbesar dan terberat yang membungkus seluruh tubuh manusia!" },
+            { organ: "Hati (Liver)",    emoji: "🛡️", warna: "bg-red-100 text-red-700 border-red-200",           fungsi: "Menetralkan racun dan menghasilkan cairan empedu",           funFact: "Tahukah kamu? Hati adalah organ luar biasa yang bisa memperbaiki dan menumbuhkan selnya kembali!" },
+            { organ: "Usus Halus",      emoji: "🌀", warna: "bg-lime-100 text-lime-700 border-lime-200",        fungsi: "Menyerap sari-sari makanan ke dalam aliran darah",           funFact: "Tahukah kamu? Jika dibentangkan lurus, panjang usus halus orang dewasa bisa mencapai 6 meter!" },
+            { organ: "Tulang & Rangka", emoji: "🦴", warna: "bg-slate-100 text-slate-700 border-slate-300",     fungsi: "Menopang bentuk tubuh dan melindungi organ dalam",           funFact: "Tahukah kamu? Bayi lahir dengan sekitar 270 tulang, lalu sebagian menyatu menjadi 206 tulang saat dewasa!" },
+            { organ: "Otot",            emoji: "💪", warna: "bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200",fungsi: "Menggerakkan tulang agar kita bisa berjalan dan berlari",    funFact: "Tahukah kamu? Tubuh kita memiliki lebih dari 600 otot, dan otot rahang adalah salah satu yang terkuat!" }
+        ];
+
+        /* =========================================================================
+         * 3. DATA_PLANET (LEVEL 3: KELAS 5–6 - 8 PLANET TATA SURYA)
+         * =========================================================================
+         * Urutan resmi dari Matahari (1 sampai 8).
+         * ========================================================================= */
+        const DATA_PLANET = [
+            { id: "merkurius", nama: "Merkurius", urutan: 1 },
+            { id: "venus",     nama: "Venus",     urutan: 2 },
+            { id: "bumi",      nama: "Bumi",      urutan: 3 },
+            { id: "mars",      nama: "Mars",      urutan: 4 },
+            { id: "jupiter",   nama: "Jupiter",   urutan: 5 },
+            { id: "saturnus",  nama: "Saturnus",  urutan: 6 },
+            { id: "uranus",    nama: "Uranus",    urutan: 7 },
+            { id: "neptunus",  nama: "Neptunus",  urutan: 8 }
+        ];
+
+        /* =========================================================================
+         * 4. BANK_TATA_SURYA (LEVEL 3: SOAL TEBAK PLANET BERDASARKAN CIRI)
+         * =========================================================================
+         * Cara menambah soal planet baru:
+         * {
+         *   prompt  : "Pertanyaan tentang ciri planet",
+         *   planetId: "merkurius" | "venus" | "bumi" | "mars" | "jupiter" | "saturnus" | "uranus" | "neptunus",
+         *   showVisual: true (tampilkan SVG planet di atas) atau false (tebak dari teks saja),
+         *   funFact : "1 kalimat fakta sains antariksa."
+         * }
+         * ========================================================================= */
+        const BANK_TATA_SURYA = [
+            { prompt: "Planet manakah yang paling DEKAT dengan Matahari dan berukuran paling kecil?",            planetId: "merkurius", showVisual: false, funFact: "Tahukah kamu? Satu tahun di Merkurius sangat cepat, hanya 88 hari Bumi!" },
+            { prompt: "Planet ini dijuluki 'Bintang Fajar' dan merupakan planet paling PANAS di Tata Surya!",    planetId: "venus",     showVisual: false, funFact: "Tahukah kamu? Venus berputar terbalik dibanding kebanyakan planet lain, sehingga Matahari terbit dari barat!" },
+            { prompt: "Planet manakah yang memiliki air cair, atmosfer oksigen, dan tempat tinggal manusia?",    planetId: "bumi",      showVisual: false, funFact: "Tahukah kamu? Sekitar 71% permukaan Bumi ditutupi oleh lautan air sehingga tampak biru dari angkasa!" },
+            { prompt: "Planet ini dijuluki 'Planet Merah' karena tanahnya mengandung banyak debu besi berkarat!",planetId: "mars",      showVisual: true,  funFact: "Tahukah kamu? Mars memiliki gunung berapi terbesar di Tata Surya bernama Olympus Mons!" },
+            { prompt: "Planet manakah yang merupakan planet TERBESAR di Tata Surya dan punya Bintik Merah Raksasa?", planetId: "jupiter", showVisual: true, funFact: "Tahukah kamu? Jupiter begitu besar hingga lebih dari 1.300 planet Bumi bisa muat di dalamnya!" },
+            { prompt: "Planet ini sangat terkenal karena memiliki CINCIN lebar yang indah dari es dan batuan!",  planetId: "saturnus",  showVisual: true,  funFact: "Tahukah kamu? Saturnus sangat ringan; jika ada kolam air raksasa, Saturnus bisa mengapung!" },
+            { prompt: "Planet raksasa es berwarna biru kehijauan ini berputar miring seperti menggelinding!",     planetId: "uranus",    showVisual: true,  funFact: "Tahukah kamu? Uranus juga memiliki cincin tipis yang berdiri miring mengelilinginya!" },
+            { prompt: "Planet manakah yang paling JAUH dari Matahari dan memiliki angin badai super kencang?",   planetId: "neptunus",  showVisual: false, funFact: "Tahukah kamu? Angin di Neptunus bisa bertiup lebih cepat dari kecepatan suara, hingga 2.000 km/jam!" },
+            { prompt: "Planet manakah yang berada tepat di urutan ke-3 dari Matahari?",                          planetId: "bumi",      showVisual: false, funFact: "Tahukah kamu? Bumi bergerak mengelilingi Matahari dengan kecepatan sekitar 107.000 km/jam!" },
+            { prompt: "Planet manakah yang berada di antara Bumi dan Jupiter?",                                  planetId: "mars",      showVisual: false, funFact: "Tahukah kamu? Mars memiliki dua bulan kecil yang bentuknya mirip kentang, bernama Phobos dan Deimos!" },
+            { prompt: "Planet terbesar kedua di Tata Surya yang berada tepat setelah Jupiter adalah...",          planetId: "saturnus",  showVisual: false, funFact: "Tahukah kamu? Cincin Saturnus sangat lebar, tetapi ketebalannya rata-rata hanya puluhan meter saja!" },
+            { prompt: "Planet berwarna biru tua ini adalah tetangga terjauh di ujung Tata Surya kita!",          planetId: "neptunus",  showVisual: true,  funFact: "Tahukah kamu? Satu tahun di Neptunus sama dengan 165 tahun di Bumi!" }
+        ];
+
+        // Misi Interaktif Urutkan 4 Planet dari Matahari
+        const MISI_URUTKAN_PLANET = [
+            {
+                planetIds: ["merkurius", "venus", "bumi", "mars"],
+                prompt: "Urutkan 4 planet dalam (terdekat dari Matahari) ini dari urutan ke-1 sampai ke-4!",
+                funFact: "Tahukah kamu? Merkurius, Venus, Bumi, dan Mars disebut 'Planet Dalam' karena permukaannya berbatu padat!"
+            },
+            {
+                planetIds: ["jupiter", "saturnus", "uranus", "neptunus"],
+                prompt: "Urutkan 4 planet raksasa (bagian luar) ini dari yang lebih dekat ke lebih jauh dari Matahari!",
+                funFact: "Tahukah kamu? Jupiter, Saturnus, Uranus, dan Neptunus disebut 'Planet Luar' yang tersusun dari gas dan es!"
+            },
+            {
+                planetIds: ["venus", "bumi", "mars", "jupiter"],
+                prompt: "Urutkan 4 planet ini dari yang paling dekat hingga paling jauh dari Matahari!",
+                funFact: "Tahukah kamu? Di antara Mars dan Jupiter terdapat Sabuk Asteroid yang berisi ribuan batuan angkasa!"
+            }
+        ];
+
+        const SOAL_PER_SESI = 10;
+
+        const LEVEL_META = {
+            hewan: { label: "Level 1 • Dunia Hewan",          badgeClass: "bg-emerald-100 text-emerald-800" },
+            tubuh: { label: "Level 2 • Tubuh Kita",           badgeClass: "bg-violet-100 text-violet-800" },
+            surya: { label: "Level 3 • Petualangan Tata Surya", badgeClass: "bg-indigo-100 text-indigo-800" }
+        };
+
+        /* =========================================================================
+         * 5. ILUSTRASI SVG PLANET KUSTOM (AKURAT & RAMAH ANAK)
+         * ========================================================================= */
+        function getPlanetSVG(planetId, sizeClass = "w-24 h-24") {
+            const svgs = {
+                merkurius: `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-md">
+                    <circle cx="50" cy="50" r="34" fill="#94A3B8"/>
+                    <circle cx="38" cy="40" r="7" fill="#64748B" opacity="0.7"/>
+                    <circle cx="62" cy="58" r="9" fill="#64748B" opacity="0.6"/>
+                    <circle cx="55" cy="34" r="4" fill="#CBD5E1" opacity="0.8"/>
+                </svg>`,
+                venus: `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-md">
+                    <circle cx="50" cy="50" r="36" fill="#F59E0B"/>
+                    <path d="M18 42 Q50 32 82 42" stroke="#FDE68A" stroke-width="6" fill="none" opacity="0.75" stroke-linecap="round"/>
+                    <path d="M22 60 Q50 70 78 58" stroke="#D97706" stroke-width="5" fill="none" opacity="0.6" stroke-linecap="round"/>
+                </svg>`,
+                bumi: `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-md">
+                    <circle cx="50" cy="50" r="36" fill="#2563EB"/>
+                    <path d="M32 28 Q45 34 40 48 Q30 56 26 42 Z" fill="#22C55E"/>
+                    <path d="M56 36 Q72 34 74 52 Q64 66 52 54 Z" fill="#22C55E"/>
+                    <path d="M38 66 Q50 64 54 76 Q42 78 38 66 Z" fill="#22C55E"/>
+                    <ellipse cx="42" cy="30" rx="12" ry="4" fill="#FFFFFF" opacity="0.75"/>
+                </svg>`,
+                mars: `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-md">
+                    <circle cx="50" cy="50" r="34" fill="#EF4444"/>
+                    <circle cx="38" cy="44" r="8" fill="#B91C1C" opacity="0.6"/>
+                    <circle cx="62" cy="56" r="6" fill="#B91C1C" opacity="0.5"/>
+                    <ellipse cx="50" cy="20" rx="12" ry="4" fill="#FEE2E2" opacity="0.85"/>
+                </svg>`,
+                jupiter: `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-md">
+                    <circle cx="50" cy="50" r="40" fill="#FDBA74"/>
+                    <path d="M13 38 Q50 32 87 38" stroke="#C2410C" stroke-width="6" fill="none" opacity="0.75"/>
+                    <path d="M11 52 Q50 48 89 52" stroke="#EA580C" stroke-width="7" fill="none" opacity="0.7"/>
+                    <path d="M17 66 Q50 62 83 66" stroke="#9A3412" stroke-width="5" fill="none" opacity="0.65"/>
+                    <ellipse cx="62" cy="58" rx="9" ry="5.5" fill="#DC2626" stroke="#FED7AA" stroke-width="1.5"/>
+                </svg>`,
+                saturnus: `<svg viewBox="0 0 120 100" class="${sizeClass} drop-shadow-md">
+                    <ellipse cx="60" cy="52" rx="52" ry="15" transform="rotate(-18 60 52)" fill="none" stroke="#FDE047" stroke-width="8" opacity="0.85"/>
+                    <circle cx="60" cy="50" r="28" fill="#EAB308"/>
+                    <path d="M34 45 Q60 40 86 45" stroke="#CA8A04" stroke-width="4" fill="none"/>
+                    <path d="M14 66 Q60 52 106 38" stroke="#FEF08A" stroke-width="5" fill="none" stroke-linecap="round"/>
+                </svg>`,
+                uranus: `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-md">
+                    <ellipse cx="50" cy="50" rx="12" ry="44" transform="rotate(20 50 50)" fill="none" stroke="#A5F3FC" stroke-width="3.5" opacity="0.85"/>
+                    <circle cx="50" cy="50" r="30" fill="#22D3EE"/>
+                    <circle cx="40" cy="40" r="10" fill="#67E8F9" opacity="0.5"/>
+                </svg>`,
+                neptunus: `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-md">
+                    <circle cx="50" cy="50" r="34" fill="#1D4ED8"/>
+                    <path d="M22 44 Q50 38 78 44" stroke="#60A5FA" stroke-width="4" fill="none" opacity="0.7"/>
+                    <ellipse cx="42" cy="56" rx="8" ry="5" fill="#1E3A8A"/>
+                </svg>`
+            };
+            return svgs[planetId] || svgs.bumi;
+        }
+
+        /* =========================================================================
+         * 6. STATE PERMAINAN & PENYIMPANAN REKOR BINTANG (LOCALSTORAGE AMAN)
+         * ========================================================================= */
+        let currentLevel = null;
+        let sessionQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        // State khusus misi Urutkan Planet
+        let selectedPlanetOrder = [];
+
+        const STORAGE_KEY = 'bimbel_madani_zona_sains_stars_v1';
+
+        function loadBestStars() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : { hewan: 0, tubuh: 0, surya: 0 };
+            } catch (e) {
+                return { hewan: 0, tubuh: 0, surya: 0 };
+            }
+        }
+
+        function saveBestStars(level, stars) {
+            try {
+                const data = loadBestStars();
+                if (stars > (data[level] || 0)) {
+                    data[level] = stars;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                }
+            } catch (e) {}
+            updateMenuStarsUI();
+        }
+
+        function updateMenuStarsUI() {
+            const data = loadBestStars();
+            ['hewan', 'tubuh', 'surya'].forEach(lvl => {
+                const el = document.getElementById(`best-stars-${lvl}`);
+                if (!el) return;
+                const count = data[lvl] || 0;
+                el.textContent = '★'.repeat(count) + '☆'.repeat(3 - count);
+                el.className = count > 0 ? 'tracking-widest text-sm text-amber-500' : 'tracking-widest text-sm text-slate-400';
+            });
+        }
+
+        /* =========================================================================
+         * 7. SISTEM AUDIO (WEB AUDIO API - TANPA FILE EKSTERNAL)
+         * ========================================================================= */
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', offset = 0, vol = 0.14) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const now = audioCtx.currentTime + offset;
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {}
+        }
+
+        function playSFX(type) {
+            if (!soundEnabled) return;
+            if (type === 'click') {
+                playTone(540, 0.06, 'sine', 0, 0.09);
+            } else if (type === 'correct') {
+                playTone(523.25, 0.12, 'triangle', 0, 0.16);
+                playTone(659.25, 0.12, 'triangle', 0.1, 0.16);
+                playTone(783.99, 0.24, 'triangle', 0.2, 0.18);
+            } else if (type === 'wrong') {
+                playTone(320, 0.16, 'sine', 0, 0.11);
+                playTone(260, 0.22, 'sine', 0.14, 0.11);
+            } else if (type === 'win') {
+                playTone(523.25, 0.14, 'triangle', 0, 0.16);
+                playTone(659.25, 0.14, 'triangle', 0.12, 0.16);
+                playTone(783.99, 0.14, 'triangle', 0.24, 0.16);
+                playTone(1046.50, 0.45, 'triangle', 0.36, 0.2);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                label.textContent = 'Suara: ON';
+                playSFX('click');
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = 'Suara: OFF';
+            }
+        }
+
+        /* =========================================================================
+         * 8. GENERATOR 10 MISI ACAK PER LEVEL
+         * ========================================================================= */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // LEVEL 1: DUNIA HEWAN (10 Hewan Acak -> 3 Kategori Tetap)
+        function generateHewanQuestions() {
+            const pool = shuffleArray(BANK_HEWAN).slice(0, SOAL_PER_SESI);
+            const kategoriOpts = [
+                { label: "Herbivora", sub: "Pemakan Tumbuhan", emoji: "🌿" },
+                { label: "Karnivora", sub: "Pemakan Daging",   emoji: "🥩" },
+                { label: "Omnivora",  sub: "Pemakan Segalanya",emoji: "🍽️" }
+            ];
+
+            return pool.map(h => ({
+                mode: 'hewan',
+                visualHTML: `
+                    <div class="flex flex-col items-center justify-center bg-emerald-50/80 border-2 border-dashed border-emerald-200 rounded-2xl p-5">
+                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white border-4 border-emerald-300 shadow-md flex items-center justify-center text-6xl sm:text-7xl mb-3 select-none">
+                            ${h.emoji}
+                        </div>
+                        <div class="font-display font-bold text-2xl sm:text-3xl text-emerald-900">${h.nama}</div>
+                        <div class="text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-100 px-3.5 py-1 rounded-full mt-1.5">
+                            Petunjuk: ${h.petunjuk}
+                        </div>
+                    </div>
+                `,
+                prompt: `Termasuk kelompok hewan apakah ${h.nama}?`,
+                options: kategoriOpts,
+                correctIndex: kategoriOpts.findIndex(k => k.label === h.kategori),
+                correctLabel: h.kategori,
+                funFact: h.funFact
+            }));
+        }
+
+        // LEVEL 2: TUBUH KITA (10 Soal Acak: Variasi Tebak Fungsi & Tebak Organ)
+        function generateTubuhQuestions() {
+            const pool = shuffleArray(BANK_TUBUH).slice(0, SOAL_PER_SESI);
+
+            return pool.map((target, idx) => {
+                const distractors = shuffleArray(BANK_TUBUH.filter(o => o.organ !== target.organ)).slice(0, 3);
+                const choices = shuffleArray([target, ...distractors]);
+                const correctIndex = choices.findIndex(c => c.organ === target.organ);
+
+                if (idx % 2 === 0) {
+                    // Tipe A: Tampilkan Organ -> Pilih Fungsi Utamanya
+                    return {
+                        mode: 'mcq',
+                        visualHTML: `
+                            <div class="flex flex-col items-center justify-center bg-violet-50/80 border-2 border-dashed border-violet-200 rounded-2xl p-5">
+                                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl ${target.warna} border-4 shadow-md flex items-center justify-center text-5xl sm:text-6xl mb-2.5 select-none">
+                                    ${target.emoji}
+                                </div>
+                                <div class="font-display font-bold text-2xl sm:text-3xl text-violet-900">${target.organ}</div>
+                            </div>
+                        `,
+                        prompt: `Apa fungsi utama dari organ ${target.organ} pada tubuh kita?`,
+                        options: choices.map(c => c.fungsi),
+                        correctIndex,
+                        correctLabel: target.fungsi,
+                        funFact: target.funFact
+                    };
+                } else {
+                    // Tipe B: Tampilkan Fungsi -> Pilih Nama Organ
+                    return {
+                        mode: 'mcq',
+                        visualHTML: `
+                            <div class="bg-violet-50/90 border-2 border-dashed border-violet-200 rounded-2xl p-5 text-center">
+                                <div class="inline-block text-xs font-display font-bold uppercase tracking-wider bg-violet-500 text-white px-3 py-1 rounded-full mb-2">
+                                    Petunjuk Fungsi Organ
+                                </div>
+                                <div class="font-display font-bold text-lg sm:text-2xl text-violet-900 leading-snug">
+                                    "${target.fungsi}"
+                                </div>
+                            </div>
+                        `,
+                        prompt: "Organ tubuh manakah yang memiliki fungsi hebat di atas?",
+                        options: choices.map(c => `${c.emoji} ${c.organ}`),
+                        correctIndex,
+                        correctLabel: `${target.emoji} ${target.organ}`,
+                        funFact: target.funFact
+                    };
+                }
+            });
+        }
+
+        // LEVEL 3: PETUALANGAN TATA SURYA (8 Tebak Planet + 2 Urutkan Planet)
+        function generateSuryaQuestions() {
+            const tebakPool = shuffleArray(BANK_TATA_SURYA).slice(0, 8).map(q => {
+                const target = DATA_PLANET.find(p => p.id === q.planetId);
+                const distractors = shuffleArray(DATA_PLANET.filter(p => p.id !== q.planetId)).slice(0, 3);
+                const choices = shuffleArray([target, ...distractors]);
+                const correctIndex = choices.findIndex(c => c.id === target.id);
+
+                const visualHTML = q.showVisual
+                    ? `
+                        <div class="bg-gradient-to-br from-space-deep via-space to-indigo-900 rounded-2xl p-5 flex flex-col items-center justify-center relative overflow-hidden">
+                            <div class="absolute top-3 left-5 text-amber-300 text-xs opacity-80">✦</div>
+                            <div class="absolute bottom-4 right-6 text-sky-300 text-sm opacity-80">✦</div>
+                            ${getPlanetSVG(q.planetId, "w-28 h-28 sm:w-32 sm:h-32")}
+                        </div>
+                    `
+                    : `
+                        <div class="bg-gradient-to-br from-space-deep via-space to-indigo-900 rounded-2xl p-5 flex items-center justify-center gap-3 text-white">
+                            <span class="text-4xl">🔭</span>
+                            <div class="text-left">
+                                <div class="text-xs font-bold text-amber-300 uppercase tracking-wider">Misi Antariksa</div>
+                                <div class="font-display font-bold text-lg">Tebak Planet Tata Surya!</div>
+                            </div>
+                        </div>
+                    `;
+
+                return {
+                    mode: 'mcq',
+                    visualHTML,
+                    prompt: q.prompt,
+                    options: choices.map(c => c.nama),
+                    correctIndex,
+                    correctLabel: target.nama,
+                    funFact: q.funFact
+                };
+            });
+
+            const urutPool = shuffleArray(MISI_URUTKAN_PLANET).slice(0, 2).map(m => ({
+                mode: 'order',
+                correctIds: [...m.planetIds],
+                shuffledIds: shuffleArray([...m.planetIds]),
+                prompt: m.prompt,
+                correctLabel: m.planetIds.map(id => DATA_PLANET.find(p => p.id === id).nama).join(' ➜ '),
+                funFact: m.funFact
+            }));
+
+            return shuffleArray([...tebakPool, ...urutPool]);
+        }
+
+        /* =========================================================================
+         * 9. ALUR GAMEPLAY & RENDER SOAL
+         * ========================================================================= */
+        function showScreen(screenId) {
+            ['screen-menu', 'screen-game', 'screen-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+
+            const headerMenuBtn = document.getElementById('btn-header-menu');
+            if (screenId === 'screen-game') {
+                headerMenuBtn.classList.remove('hidden');
+            } else {
+                headerMenuBtn.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startGame(level) {
+            playSFX('click');
+            stopConfetti();
+            currentLevel = level;
+            currentIndex = 0;
+            score = 0;
+            correctCount = 0;
+
+            if (level === 'hewan') sessionQuestions = generateHewanQuestions();
+            else if (level === 'tubuh') sessionQuestions = generateTubuhQuestions();
+            else sessionQuestions = generateSuryaQuestions();
+
+            const meta = LEVEL_META[level];
+            const badge = document.getElementById('game-level-badge');
+            badge.textContent = meta.label;
+            badge.className = `font-display font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full ${meta.badgeClass}`;
+            document.getElementById('game-score').textContent = '0';
+
+            showScreen('screen-game');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            selectedPlanetOrder = [];
+
+            const q = sessionQuestions[currentIndex];
+            const total = sessionQuestions.length;
+
+            // Update progres
+            document.getElementById('game-progress-text').textContent = `Misi ${currentIndex + 1} dari ${total}`;
+            document.getElementById('game-progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+            // Animasi ulang kartu
+            const card = document.getElementById('question-card');
+            card.classList.remove('animate-pop-in');
+            void card.offsetWidth;
+            card.classList.add('animate-pop-in');
+
+            document.getElementById('question-prompt').textContent = q.prompt;
+            document.getElementById('feedback-box').classList.add('hidden');
+
+            const visualBox = document.getElementById('question-visual');
+            const optionsBox = document.getElementById('options-container');
+            const orderBox = document.getElementById('order-container');
+
+            if (q.mode === 'hewan') {
+                visualBox.innerHTML = q.visualHTML;
+                visualBox.classList.remove('hidden');
+                orderBox.classList.add('hidden');
+                optionsBox.classList.remove('hidden');
+                optionsBox.className = 'grid grid-cols-1 sm:grid-cols-3 gap-3.5';
+                optionsBox.innerHTML = '';
+
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.id = `opt-btn-${idx}`;
+                    btn.onclick = () => selectMCQAnswer(idx);
+                    btn.className = 'btn-3d bg-white hover:bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 shadow-[0_5px_0_0_#A7F3D0] flex flex-col items-center text-center transition-all';
+                    btn.innerHTML = `
+                        <span class="text-4xl mb-1.5">${opt.emoji}</span>
+                        <span class="font-display font-bold text-slate-800 text-xl">${opt.label}</span>
+                        <span class="text-xs font-bold text-slate-500 mt-0.5">${opt.sub}</span>
+                    `;
+                    optionsBox.appendChild(btn);
+                });
+            } else if (q.mode === 'mcq') {
+                visualBox.innerHTML = q.visualHTML;
+                visualBox.classList.remove('hidden');
+                orderBox.classList.add('hidden');
+                optionsBox.classList.remove('hidden');
+                optionsBox.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4';
+                optionsBox.innerHTML = '';
+
+                const letters = ['A', 'B', 'C', 'D'];
+                q.options.forEach((optText, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.id = `opt-btn-${idx}`;
+                    btn.onclick = () => selectMCQAnswer(idx);
+                    btn.className = 'btn-3d w-full text-left bg-white hover:bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 sm:p-5 shadow-[0_5px_0_0_#C7D2FE] flex items-center gap-3.5 transition-all';
+                    btn.innerHTML = `
+                        <span class="w-10 h-10 shrink-0 rounded-xl bg-indigo-100 text-indigo-800 font-display font-bold text-lg flex items-center justify-center">
+                            ${letters[idx]}
+                        </span>
+                        <span class="font-bold text-slate-800 text-base sm:text-lg leading-snug">
+                            ${optText}
+                        </span>
+                    `;
+                    optionsBox.appendChild(btn);
+                });
+            } else if (q.mode === 'order') {
+                visualBox.innerHTML = '';
+                visualBox.classList.add('hidden');
+                optionsBox.classList.add('hidden');
+                orderBox.classList.remove('hidden');
+                renderPlanetOrderUI();
+            }
+        }
+
+        function selectMCQAnswer(selectedIdx) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = sessionQuestions[currentIndex];
+            const isCorrect = selectedIdx === q.correctIndex;
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                btn.disabled = true;
+
+                if (idx === q.correctIndex) {
+                    btn.classList.remove('border-emerald-200', 'border-indigo-200', 'bg-white');
+                    btn.classList.add('bg-emerald-100', 'border-emerald-500');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('border-emerald-200', 'border-indigo-200', 'bg-white');
+                    btn.classList.add('bg-amber-100', 'border-amber-400');
+                } else {
+                    btn.classList.add('opacity-55');
+                }
+            });
+
+            showFeedback(isCorrect, q.correctLabel, q.funFact);
+        }
+
+        /* =========================================================================
+         * 10. LOGIKA MISI INTERAKTIF URUTKAN PLANET (LEVEL 3)
+         * ========================================================================= */
+        function renderPlanetOrderUI() {
+            const q = sessionQuestions[currentIndex];
+            const slotsEl = document.getElementById('orbit-slots');
+            const choicesEl = document.getElementById('planet-choices');
+            const submitBtn = document.getElementById('btn-submit-order');
+            const resetBtn = document.getElementById('btn-reset-order');
+
+            slotsEl.innerHTML = '';
+            for (let i = 0; i < 4; i++) {
+                const chosenId = selectedPlanetOrder[i];
+                const slot = document.createElement('div');
+
+                if (chosenId) {
+                    const p = DATA_PLANET.find(x => x.id === chosenId);
+                    slot.className = 'bg-indigo-800/80 border-2 border-amber-300 rounded-2xl p-2.5 flex flex-col items-center justify-center text-center animate-pop-in';
+                    slot.innerHTML = `
+                        <span class="text-[11px] font-display font-bold text-amber-300 mb-1">Orbit #${i + 1}</span>
+                        ${getPlanetSVG(p.id, "w-14 h-14")}
+                        <span class="font-display font-bold text-sm text-white mt-1">${p.nama}</span>
+                    `;
+                } else {
+                    slot.className = 'bg-indigo-950/60 border-2 border-dashed border-indigo-400/60 rounded-2xl p-3 min-h-[108px] flex flex-col items-center justify-center text-center';
+                    slot.innerHTML = `
+                        <span class="w-8 h-8 rounded-full bg-indigo-800 text-indigo-200 font-display font-bold flex items-center justify-center mb-1">${i + 1}</span>
+                        <span class="text-xs font-bold text-indigo-300">Pilih Planet</span>
+                    `;
+                }
+                slotsEl.appendChild(slot);
+            }
+
+            choicesEl.innerHTML = '';
+            q.shuffledIds.forEach(pid => {
+                const p = DATA_PLANET.find(x => x.id === pid);
+                const alreadyPicked = selectedPlanetOrder.includes(pid);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.disabled = alreadyPicked || isAnswered;
+                btn.onclick = () => pickPlanetForOrder(pid);
+                btn.className = alreadyPicked
+                    ? 'bg-slate-100 border-2 border-slate-200 rounded-2xl p-3 flex flex-col items-center justify-center opacity-40 cursor-not-allowed'
+                    : 'btn-3d bg-white hover:bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3 shadow-[0_4px_0_0_#C7D2FE] flex flex-col items-center justify-center';
+
+                btn.innerHTML = `
+                    ${getPlanetSVG(p.id, "w-16 h-16")}
+                    <span class="font-display font-bold text-slate-800 text-base mt-1">${p.nama}</span>
+                `;
+                choicesEl.appendChild(btn);
+            });
+
+            submitBtn.disabled = selectedPlanetOrder.length !== 4 || isAnswered;
+            resetBtn.disabled = isAnswered;
+        }
+
+        function pickPlanetForOrder(planetId) {
+            if (isAnswered || selectedPlanetOrder.includes(planetId) || selectedPlanetOrder.length >= 4) return;
+            playSFX('click');
+            selectedPlanetOrder.push(planetId);
+            renderPlanetOrderUI();
+        }
+
+        function resetPlanetOrder() {
+            if (isAnswered) return;
+            playSFX('click');
+            selectedPlanetOrder = [];
+            renderPlanetOrderUI();
+        }
+
+        function submitPlanetOrder() {
+            if (isAnswered || selectedPlanetOrder.length !== 4) return;
+            isAnswered = true;
+
+            const q = sessionQuestions[currentIndex];
+            const isCorrect = q.correctIds.every((id, idx) => selectedPlanetOrder[idx] === id);
+
+            renderPlanetOrderUI();
+            showFeedback(isCorrect, q.correctLabel, q.funFact);
+        }
+
+        /* =========================================================================
+         * 11. UMPAN BALIK & KOTAK FAKTA SERU (FUN FACT)
+         * ========================================================================= */
+        function showFeedback(isCorrect, correctLabel, funFact) {
+            const fbBox = document.getElementById('feedback-box');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbAnswer = document.getElementById('feedback-answer');
+            const fbFact = document.getElementById('feedback-funfact');
+            const btnNext = document.getElementById('btn-next');
+
+            if (isCorrect) {
+                score += 10;
+                correctCount++;
+                document.getElementById('game-score').textContent = score;
+                playSFX('correct');
+
+                const praises = ["Hebat Sekali, Ilmuwan Cilik! 🎉", "Benar! Pintar Banget! 🌟", "Luar Biasa! Misi Berhasil! 🚀", "Keren! Jawabanmu Tepat! 👏"];
+                fbBox.className = 'mt-6 rounded-2xl p-5 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop-in space-y-4';
+                fbIcon.textContent = '🎉';
+                fbTitle.textContent = praises[Math.floor(Math.random() * praises.length)];
+                fbAnswer.textContent = `Jawabanmu tepat (+10 Poin)!`;
+            } else {
+                playSFX('wrong');
+                fbBox.className = 'mt-6 rounded-2xl p-5 border-2 bg-amber-50 border-amber-300 text-amber-900 animate-pop-in space-y-4';
+                fbIcon.textContent = '🔭';
+                fbTitle.textContent = 'Hampir benar! Tetap semangat ya!';
+                fbAnswer.textContent = `Jawaban yang tepat adalah: ${correctLabel}`;
+            }
+
+            fbFact.textContent = funFact;
+            btnNext.textContent = (currentIndex === sessionQuestions.length - 1)
+                ? 'Lihat Hasil Misi 🏆'
+                : 'Misi Selanjutnya ➜';
+
+            fbBox.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            playSFX('click');
+            if (currentIndex < sessionQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResultScreen();
+            }
+        }
+
+        /* =========================================================================
+         * 12. LAYAR HASIL AKHIR & BINTANG
+         * ========================================================================= */
+        function showResultScreen() {
+            showScreen('screen-result');
+            const total = sessionQuestions.length;
+
+            let stars = 1;
+            let badge = "🌱 Ilmuwan Muda Semangat!";
+            let title = "Tetap Semangat Menjelajah!";
+            let msg = "Kamu sudah berusaha dengan sangat baik! Yuk main lagi agar wawasan sainsmu makin luas!";
+
+            if (correctCount >= 8) {
+                stars = 3;
+                badge = "🏆 Profesor Cilik Madani!";
+                title = "Luar Biasa Hebat!";
+                msg = "Wow, kamu cerdas sekali! Hampir semua atau bahkan semua misi sains berhasil kamu taklukkan!";
+                playSFX('win');
+                startConfetti();
+            } else if (correctCount >= 5) {
+                stars = 2;
+                badge = "🚀 Penjelajah Sains Hebat!";
+                title = "Kerja Bagus!";
+                msg = "Pengetahuan sainsmu sudah keren! Sedikit lagi menuju 3 bintang penuh!";
+                playSFX('win');
+            } else {
+                playSFX('correct');
+            }
+
+            saveBestStars(currentLevel, stars);
+
+            document.getElementById('result-badge').textContent = badge;
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-message').textContent = msg;
+            document.getElementById('result-score').textContent = score;
+            document.getElementById('result-correct').textContent = `${correctCount} / ${total}`;
+
+            const starsContainer = document.getElementById('result-stars');
+            starsContainer.innerHTML = '';
+
+            for (let i = 1; i <= 3; i++) {
+                const earned = i <= stars;
+                const wrap = document.createElement('div');
+                wrap.className = 'star-animate';
+                wrap.style.animationDelay = `${(i - 1) * 0.2}s`;
+                wrap.innerHTML = `
+                    <svg class="w-16 h-16 sm:w-20 sm:h-20 ${earned ? 'text-amber-400 drop-shadow-md' : 'text-slate-200'}" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                    </svg>
+                `;
+                starsContainer.appendChild(wrap);
+            }
+        }
+
+        function replayLevel() {
+            if (currentLevel) startGame(currentLevel);
+        }
+
+        function goToMenu() {
+            playSFX('click');
+            stopConfetti();
+            showScreen('screen-menu');
+        }
+
+        /* =========================================================================
+         * 13. MODAL KONFIRMASI KELUAR
+         * ========================================================================= */
+        function handleLogoClick() {
+            const inGame = !document.getElementById('screen-game').classList.contains('hidden');
+            if (inGame) openExitModal();
+            else goToMenu();
+        }
+
+        function openExitModal() {
+            playSFX('click');
+            document.getElementById('exit-modal').classList.remove('hidden');
+        }
+
+        function closeExitModal() {
+            playSFX('click');
+            document.getElementById('exit-modal').classList.add('hidden');
+        }
+
+        function confirmExitToMenu() {
+            document.getElementById('exit-modal').classList.add('hidden');
+            goToMenu();
+        }
+
+        /* =========================================================================
+         * 14. EFEK KONFETI PERAYAAN (HTML5 CANVAS)
+         * ========================================================================= */
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const ctx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimId = null;
+
+        function resizeConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfetti);
+        resizeConfetti();
+
+        function startConfetti() {
+            stopConfetti();
+            const colors = ['#10B981', '#8B5CF6', '#FBBF24', '#38BDF8', '#EC4899', '#6366F1'];
+            confettiParticles = [];
+
+            for (let i = 0; i < 90; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * -confettiCanvas.height,
+                    w: Math.random() * 10 + 6,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 6 - 3
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                let active = false;
+
+                confettiParticles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotationSpeed;
+                    if (p.y < confettiCanvas.height + 20) active = true;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (active) {
+                    confettiAnimId = requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                }
+            }
+            animate();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+
+        // Inisialisasi rekor bintang di Menu Utama saat halaman dimuat
+        updateMenuStarsUI();
+    </script>
+</body>
+</html>
